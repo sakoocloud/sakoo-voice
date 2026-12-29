@@ -1,0 +1,22 @@
+[package]
+name = "sakoo-voice"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+description = "Speech to text over HTTP for Persian and English, on tinyasr"
+repository = "https://github.com/sakoocloud/sakoo-voice"
+publish = false
+
+[workspace]
+exclude = ["vendor/tinyasr"]
+
+[dependencies]
+serde_json = "1"
+tiny_http = "0.12"
+tinyasr = { path = "vendor/tinyasr" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true

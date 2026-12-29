@@ -1,0 +1,6 @@
+*
+!src
+!vendor
+!Cargo.toml
+!Cargo.lock
+!LICENSE
