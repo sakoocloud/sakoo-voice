@@ -75,7 +75,7 @@ fn transcribe(request: &mut Request, recognizer: &Recognizer) -> Result<Value, F
     let file = request::body(request.as_reader())?;
     let samples = audio::decode(&file, format)?;
     let transcript = recognizer.transcribe(&samples, &phrases)?;
-    let seconds = samples.len() as f32 / tinyasr::SAMPLE_RATE as f32;
+    let seconds = samples.len() as f64 / f64::from(tinyasr::SAMPLE_RATE);
     Ok(json!({ "text": transcript.text, "language": transcript.language, "seconds": (seconds * 10.0).round() / 10.0 }))
 }
 

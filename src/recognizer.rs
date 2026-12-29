@@ -7,9 +7,9 @@ use tinyasr::{DEFAULT_BEAM, DEFAULT_CONTEXT_SCORE, Models, Transcription, Word, 
 
 use crate::Failure;
 
-/// The Persian model also writes English words inside Persian speech, and most speakers mix the two. So English has to
-/// be this sure before its own model is asked.
-const SURELY_ENGLISH: f32 = 0.9;
+/// The Persian model also writes the English words inside Persian speech, so only speech that is mostly English goes to
+/// the English one. Measured: clear English 0.75, Persian at most 0.03.
+const MOSTLY_ENGLISH: f32 = 0.5;
 
 pub struct Recognizer {
     persian: Models,
@@ -39,7 +39,7 @@ impl Recognizer {
     }
 
     pub fn transcribe(&self, samples: &[f32], phrases: &[String]) -> Result<Transcript, Failure> {
-        let english = self.languages.detect(samples, &["fa", "en"]).is_some_and(|(language, sure)| language == "en" && sure >= SURELY_ENGLISH);
+        let english = self.languages.detect(samples, &["fa", "en"]).is_some_and(|(language, sure)| language == "en" && sure >= MOSTLY_ENGLISH);
         let (models, language) = if english { (&self.english, "en") } else { (&self.persian, "fa") };
         let mut transcription = Transcription::new(models, language, DEFAULT_BEAM).map_err(|_| (500, "failed"))?;
         let phrases: Vec<&str> = phrases.iter().map(String::as_str).collect();
